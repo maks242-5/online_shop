@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/product_card.html" import product_card with context %}
+{% block title %}Избранное — TEMA{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="section-head"><h2>Избранное</h2></div>
+    {% if items %}
+      <div class="product-grid">
+        {% for item in items %}{{ product_card(item.product) }}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Пока пусто</h3>
+        <p>Добавляйте товары в избранное, чтобы не потерять их.</p>
+        <a href="{{ url_for('catalog.product_list') }}" class="btn btn-primary">В каталог</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

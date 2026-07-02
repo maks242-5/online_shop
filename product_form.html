@@ -1,0 +1,144 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ 'Изменить товар' if product else 'Новый товар' }} — Админ-панель TEMA{% endblock %}
+{% block admin_content %}
+<div class="admin-toolbar">
+  <h1 style="margin:0;">{{ 'Изменить товар' if product else 'Новый товар' }}</h1>
+  <a href="{{ url_for('admin.products') }}" class="btn btn-outline">← К списку товаров</a>
+</div>
+
+<form method="post" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field">
+      <label>Название</label>
+      <input type="text" name="name" required value="{{ product.name if product else '' }}">
+    </div>
+    <div class="field">
+      <label>Бренд</label>
+      <input type="text" name="brand" value="{{ product.brand if product else '' }}">
+    </div>
+    <div class="field">
+      <label>Категория</label>
+      <select name="category_id">
+        <option value="">— без категории —</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {{ 'selected' if product and product.category_id == cat.id }}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Страна производства</label>
+      <input type="text" name="country" value="{{ product.country if product else '' }}">
+    </div>
+    <div class="field">
+      <label>Цена, ₴</label>
+      <input type="number" step="0.01" name="price" required value="{{ '%.2f'|format(product.base_price/100) if product else '' }}">
+    </div>
+    <div class="field">
+      <label>Продавец</label>
+      <input type="text" name="seller_name" value="{{ product.seller_name if product else 'TEMA Store' }}">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Описание</label>
+    <textarea name="description">{{ product.description if product else '' }}</textarea>
+  </div>
+
+  {% if not product %}
+  <div class="field">
+    <label>Ссылка на изображение (URL)</label>
+    <input type="text" name="image_url" placeholder="https://…">
+  </div>
+
+  <div class="field">
+    <label>Варианты товара (цвет / размер / остаток)</label>
+    <div id="variant-rows">
+      <div class="variant-row">
+        <input type="text" name="variant_color" placeholder="Цвет">
+        <input type="text" name="variant_size" placeholder="Размер">
+        <input type="number" name="variant_stock" placeholder="Остаток" value="0">
+        <span></span>
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline" onclick="addVariantRow()">+ Ещё вариант</button>
+  </div>
+  {% endif %}
+
+  <div class="checkbox-row" style="margin: 18px 0;">
+    <input type="checkbox" name="is_featured" id="is_featured" {{ 'checked' if product and product.is_featured }}>
+    <label for="is_featured" style="margin:0;">Показывать в блоке «В центре внимания»</label>
+  </div>
+
+  {% if product %}
+  <div class="checkbox-row" style="margin-bottom: 18px;">
+    <input type="checkbox" name="is_active" id="is_active" {{ 'checked' if product.is_active }}>
+    <label for="is_active" style="margin:0;">Товар активен (виден в каталоге)</label>
+  </div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-accent">{{ 'Сохранить изменения' if product else 'Создать товар' }}</button>
+</form>
+
+{% if product %}
+<div class="form-card" style="margin-top:24px;">
+  <h3 style="margin-bottom:16px;">Варианты и остатки</h3>
+  <div class="admin-table-wrap" style="margin-bottom:18px;">
+    <table class="admin-table">
+      <thead><tr><th>SKU</th><th>Цвет</th><th>Размер</th><th>Остаток</th><th></th></tr></thead>
+      <tbody>
+        {% for v in product.variants %}
+        <tr>
+          <td><code>{{ v.sku }}</code></td>
+          <td>{{ v.color or '—' }}</td>
+          <td>{{ v.size or '—' }}</td>
+          <td>
+            <form action="{{ url_for('admin.variant_update', variant_id=v.id) }}" method="post" style="display:flex; gap:6px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="number" name="stock" value="{{ v.stock_qty }}" style="width:80px;">
+              <button type="submit" class="btn btn-sm btn-outline">OK</button>
+            </form>
+          </td>
+          <td>
+            <form action="{{ url_for('admin.variant_delete', variant_id=v.id) }}" method="post" onsubmit="return confirm('Удалить вариант {{ v.sku }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center; color:var(--muted);">Вариантов пока нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form action="{{ url_for('admin.variant_add', product_id=product.id) }}" method="post" class="variant-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="color" placeholder="Цвет">
+    <input type="text" name="size" placeholder="Размер">
+    <input type="number" name="stock" placeholder="Остаток" value="0">
+    <button type="submit" class="btn btn-sm btn-accent">+ Добавить вариант</button>
+  </form>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function addVariantRow() {
+    const wrap = document.getElementById('variant-rows');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'variant-row';
+    row.innerHTML = `
+      <input type="text" name="variant_color" placeholder="Цвет">
+      <input type="text" name="variant_size" placeholder="Размер">
+      <input type="number" name="variant_stock" placeholder="Остаток" value="0">
+      <span></span>
+    `;
+    wrap.appendChild(row);
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% macro product_card(product) %}
+<article class="product-card">
+  <a href="{{ url_for('catalog.product_detail', slug=product.slug) }}" class="product-card__media">
+    {% if product.images %}
+      <img src="{{ product.images[0].url }}" alt="{{ product.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+    {% else %}
+      <span class="product-card__placeholder">{{ product.name }}</span>
+    {% endif %}
+  </a>
+
+  {% if product.created_at and now_ts is defined and (product.created_at.timestamp() > (now_ts - 604800)) %}
+    <span class="product-badge new">New</span>
+  {% endif %}
+
+  {% if current_user.is_authenticated %}
+    <form action="{{ url_for('cart.toggle_wishlist', product_id=product.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="product-card__wish" title="В избранное">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.4 2 4.5 6 4.5c2.2 0 3.7 1.3 6 3.6 2.3-2.3 3.8-3.6 6-3.6 4 0 5.6 3.9 4 7.3-2.5 4.6-10 9.2-10 9.2z" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </form>
+  {% endif %}
+
+  <div class="product-card__body">
+    <div class="product-card__brand">{{ product.brand or product.seller_name }}</div>
+    <a href="{{ url_for('catalog.product_detail', slug=product.slug) }}" class="product-card__name">{{ product.name }}</a>
+    <div class="product-card__price">{{ product.price_display }} ₴</div>
+    {% if product.reviews %}
+      <div class="product-card__rating">★ {{ product.average_rating }} ({{ product.reviews|length }})</div>
+    {% endif %}
+  </div>
+
+  <a href="{{ url_for('catalog.product_detail', slug=product.slug) }}" class="product-card__quickadd">Смотреть товар</a>
+</article>
+{% endmacro %}

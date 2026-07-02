@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы — TEMA{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="section-head"><h2>Мои заказы</h2></div>
+
+    {% if orders %}
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Заказ</th><th>Дата</th><th>Статус</th><th>Сумма</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td>№{{ order.id }}</td>
+              <td>{{ order.created_at.strftime('%d.%m.%Y') }}</td>
+              <td><span class="status-pill {{ 'done' if order.status in ['Завершён'] else ('warn' if order.status == 'Возврат' else '') }}">{{ order.status }}</span></td>
+              <td>{{ order.total_display }} ₴</td>
+              <td><a href="{{ url_for('orders.order_detail', order_id=order.id) }}" style="color:var(--accent); font-weight:600;">Детали →</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Заказов пока нет</h3>
+        <a href="{{ url_for('catalog.product_list') }}" class="btn btn-primary">Перейти в каталог</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

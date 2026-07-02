@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Профиль — TEMA{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="section-head"><h2>Мой профиль</h2></div>
+
+    <div class="profile-layout">
+      <div>
+        <div class="profile-card">
+          <h3>Данные аккаунта</h3>
+          <form method="post" novalidate>
+            {{ form.csrf_token }}
+            <div class="field">
+              {{ form.username.label }}
+              {{ form.username() }}
+            </div>
+            <div class="field">
+              {{ form.phone.label }}
+              {{ form.phone(placeholder="+380") }}
+            </div>
+            <div class="field">
+              {{ form.age.label }}
+              {{ form.age() }}
+            </div>
+            {{ form.submit(class="btn btn-primary btn-block") }}
+          </form>
+        </div>
+
+        <div class="profile-card">
+          <h3>Email</h3>
+          <p style="color:var(--muted); font-size:13.5px;">{{ current_user.email }}</p>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-block" style="margin-top:10px;">Админ-панель</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div class="profile-card">
+          <h3>Адреса доставки</h3>
+          {% for addr in addresses %}
+            <div class="address-card" style="cursor:default;">
+              <strong>{{ addr.full_name }}</strong>{{ ' · по умолчанию' if addr.is_default }}<br>
+              <span style="color:var(--muted); font-size:13px;">{{ addr.phone }} · {{ addr.city }}, {{ addr.street }}</span>
+              <form action="{{ url_for('auth.delete_address', address_id=addr.id) }}" method="post" style="margin-top:8px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+              </form>
+            </div>
+          {% else %}
+            <p style="color:var(--muted); font-size:13.5px;">Пока нет сохранённых адресов.</p>
+          {% endfor %}
+
+          <h4 style="margin-top:20px;">Добавить адрес</h4>
+          <form action="{{ url_for('auth.add_address') }}" method="post" novalidate>
+            {{ address_form.csrf_token }}
+            <div class="field">{{ address_form.full_name.label }}{{ address_form.full_name() }}</div>
+            <div class="field">{{ address_form.phone.label }}{{ address_form.phone() }}</div>
+            <div class="field">{{ address_form.city.label }}{{ address_form.city() }}</div>
+            <div class="field">{{ address_form.street.label }}{{ address_form.street() }}</div>
+            <div class="field">{{ address_form.postal_code.label }}{{ address_form.postal_code() }}</div>
+            {{ address_form.submit(class="btn btn-outline btn-block") }}
+          </form>
+        </div>
+
+        <div class="profile-card">
+          <h3>Последние заказы</h3>
+          {% for order in recent_orders %}
+            <div class="cart-item" style="grid-template-columns:1fr auto auto; padding:12px 0;">
+              <span>№{{ order.id }} от {{ order.created_at.strftime('%d.%m.%Y') }}</span>
+              <span class="status-pill">{{ order.status }}</span>
+              <a href="{{ url_for('orders.order_detail', order_id=order.id) }}" style="color:var(--accent); font-weight:600;">→</a>
+            </div>
+          {% else %}
+            <p style="color:var(--muted); font-size:13.5px;">Заказов пока нет.</p>
+          {% endfor %}
+          <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline btn-block" style="margin-top:14px;">Все заказы</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

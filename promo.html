@@ -1,0 +1,43 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Промокоды — Админ-панель TEMA{% endblock %}
+{% block admin_content %}
+<h1>Промокоды</h1>
+
+<div class="form-card" style="margin: 20px 0 28px;">
+  <form method="post" class="form-grid">
+    {{ form.csrf_token }}
+    <div class="field">
+      <label>Код</label>
+      <input type="text" name="code" required placeholder="Например: WELCOME10">
+    </div>
+    <div class="field">
+      <label>Скидка, %</label>
+      <input type="number" name="discount" required min="1" max="90" placeholder="10">
+    </div>
+    <button type="submit" class="btn btn-accent" style="grid-column: span 2; width: fit-content;">+ Создать промокод</button>
+  </form>
+</div>
+
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Код</th><th>Скидка</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+      {% for p in promos %}
+      <tr>
+        <td><code>{{ p.code }}</code></td>
+        <td>{{ p.discount_percent }}%</td>
+        <td><span class="status-pill {{ 'done' if p.active else 'warn' }}">{{ 'активен' if p.active else 'выключен' }}</span></td>
+        <td>
+          <form action="{{ url_for('admin.promo_toggle', promo_id=p.id) }}" method="post">
+            {{ form.csrf_token }}
+            <button type="submit" class="btn btn-sm btn-outline">{{ 'Выключить' if p.active else 'Включить' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="text-align:center; color:var(--muted);">Промокодов пока нет</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

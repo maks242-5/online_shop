@@ -1,0 +1,51 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Обзор — Админ-панель TEMA{% endblock %}
+{% block admin_content %}
+<h1>Обзор</h1>
+
+<div class="stat-grid">
+  <div class="stat-card"><span class="eyebrow">Товары</span><div class="value">{{ stats.products }}</div></div>
+  <div class="stat-card"><span class="eyebrow">Заказы</span><div class="value">{{ stats.orders }}</div></div>
+  <div class="stat-card"><span class="eyebrow">Пользователи</span><div class="value">{{ stats.users }}</div></div>
+  <div class="stat-card"><span class="eyebrow">Выручка</span><div class="value">{{ '%.0f'|format(stats.revenue) }} ₴</div></div>
+</div>
+
+<div class="admin-toolbar"><h3 style="margin:0;">Последние заказы</h3></div>
+<div class="admin-table-wrap" style="margin-bottom:36px;">
+  <table class="admin-table">
+    <thead><tr><th>Заказ</th><th>Клиент</th><th>Статус</th><th>Сумма</th><th>Дата</th></tr></thead>
+    <tbody>
+      {% for order in recent_orders %}
+      <tr>
+        <td><a href="{{ url_for('orders.order_detail', order_id=order.id) }}" style="color:var(--accent);">№{{ order.id }}</a></td>
+        <td>{{ order.full_name }}</td>
+        <td><span class="status-pill">{{ order.status }}</span></td>
+        <td>{{ order.total_display }} ₴</td>
+        <td>{{ order.created_at.strftime('%d.%m.%Y') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center; color:var(--muted);">Заказов пока нет</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="admin-toolbar"><h3 style="margin:0;">Заканчивается на складе</h3></div>
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Товар</th><th>SKU</th><th>Вариант</th><th>Остаток</th></tr></thead>
+    <tbody>
+      {% for v in low_stock %}
+      <tr>
+        <td>{{ v.product.name }}</td>
+        <td><code>{{ v.sku }}</code></td>
+        <td>{{ [v.color, v.size]|select|join(' / ') }}</td>
+        <td><span class="status-pill warn">{{ v.stock_qty }} шт.</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="text-align:center; color:var(--muted);">Всё в достаточном количестве</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

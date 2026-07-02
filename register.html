@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — TEMA{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <div class="auth-layout__form">
+    <div class="auth-card">
+      <h1>Создать аккаунт</h1>
+      <p class="subtitle">Это займёт меньше минуты</p>
+
+      <form method="post" novalidate>
+        {{ form.csrf_token }}
+        <div class="field">
+          {{ form.username.label }}
+          {{ form.username(placeholder="Ваше имя") }}
+          {% for e in form.username.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.email.label }}
+          {{ form.email(placeholder="you@example.com") }}
+          {% for e in form.email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.age.label }}
+          {{ form.age(placeholder="18") }}
+          {% for e in form.age.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.password.label }}
+          {{ form.password(placeholder="Минимум 6 символов") }}
+          {% for e in form.password.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.password_confirm.label }}
+          {{ form.password_confirm(placeholder="Повторите пароль") }}
+          {% for e in form.password_confirm.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-accent btn-block") }}
+      </form>
+
+      <div class="switch">Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></div>
+    </div>
+  </div>
+  <div class="auth-layout__visual">
+    <blockquote>«Гардероб — это черновик истории, которую ты рассказываешь миру каждый день.»</blockquote>
+  </div>
+</div>
+{% endblock %}

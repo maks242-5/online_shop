@@ -1,0 +1,48 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Категории — Админ-панель TEMA{% endblock %}
+{% block admin_content %}
+<h1>Категории</h1>
+
+<div class="form-card" style="margin: 20px 0 28px;">
+  <form method="post" class="form-grid">
+    {{ form.csrf_token }}
+    <div class="field">
+      <label>Название категории</label>
+      <input type="text" name="name" required placeholder="Например: Куртки">
+    </div>
+    <div class="field">
+      <label>Родительская категория</label>
+      <select name="parent_id">
+        <option value="">— это категория верхнего уровня —</option>
+        {% for cat in categories if not cat.parent_id %}
+          <option value="{{ cat.id }}">{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-accent" style="grid-column: span 2; width: fit-content;">+ Добавить категорию</button>
+  </form>
+</div>
+
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Название</th><th>Родитель</th><th>Товаров</th><th></th></tr></thead>
+    <tbody>
+      {% for cat in categories %}
+      <tr>
+        <td>{{ cat.name }}</td>
+        <td>{{ cat.parent.name if cat.parent else '—' }}</td>
+        <td>{{ cat.products|length }}</td>
+        <td>
+          <form action="{{ url_for('admin.category_delete', category_id=cat.id) }}" method="post" onsubmit="return confirm('Удалить категорию «{{ cat.name }}»?');">
+            {{ form.csrf_token }}
+            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="text-align:center; color:var(--muted);">Категорий пока нет</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

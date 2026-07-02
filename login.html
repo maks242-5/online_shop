@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Вход — TEMA{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <div class="auth-layout__form">
+    <div class="auth-card">
+      <h1>С возвращением</h1>
+      <p class="subtitle">Войдите, чтобы продолжить покупки</p>
+
+      <form method="post" novalidate>
+        {{ form.csrf_token }}
+        <div class="field">
+          {{ form.email.label }}
+          {{ form.email(placeholder="you@example.com") }}
+          {% for e in form.email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.password.label }}
+          {{ form.password(placeholder="••••••••") }}
+          {% for e in form.password.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-accent btn-block") }}
+      </form>
+
+      <div class="switch">Ещё нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></div>
+    </div>
+  </div>
+  <div class="auth-layout__visual">
+    <blockquote>«Настоящий стиль не спешит — он выбирает вещи, которые останутся с тобой надолго.»</blockquote>
+  </div>
+</div>
+{% endblock %}

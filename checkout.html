@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа — TEMA{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="section-head"><h2>Оформление заказа</h2></div>
+
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="checkout-layout">
+        <div>
+          <div class="form-card" style="max-width:none; margin-bottom:24px;">
+            <h3 style="margin-bottom:16px;">Адрес доставки</h3>
+            {% if addresses %}
+              {% for addr in addresses %}
+                <label class="address-card">
+                  <input type="radio" name="address_id" value="{{ addr.id }}" {{ 'checked' if addr.is_default }} required>
+                  <strong>{{ addr.full_name }}</strong> · {{ addr.phone }}<br>
+                  <span style="color:var(--muted)">{{ addr.city }}, {{ addr.street }}{{ ', ' ~ addr.postal_code if addr.postal_code }}</span>
+                </label>
+              {% endfor %}
+              <p style="font-size:13px; margin-top:10px;"><a href="{{ url_for('auth.profile') }}" style="color:var(--accent); font-weight:600;">+ Добавить новый адрес в профиле</a></p>
+            {% else %}
+              <p>У вас пока нет сохранённых адресов.
+                <a href="{{ url_for('auth.profile') }}" style="color:var(--accent); font-weight:600;">Добавьте адрес в профиле →</a>
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="form-card" style="max-width:none;">
+            <h3 style="margin-bottom:16px;">Товары в заказе</h3>
+            {% for item in items %}
+              <div class="cart-item" style="grid-template-columns: 60px 1fr auto;">
+                <div class="cart-item__media">
+                  {% if item.variant.product.images %}<img src="{{ item.variant.product.images[0].url }}" alt="" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">{% endif %}
+                </div>
+                <div>
+                  <div class="cart-item__name">{{ item.variant.product.name }}</div>
+                  <div class="cart-item__variant">{{ [item.variant.color, item.variant.size]|select|join(' / ') }} · × {{ item.quantity }}</div>
+                </div>
+                <div class="cart-item__price">{{ '%.2f'|format(item.line_total/100) }} ₴</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <aside class="summary-card">
+          <h3>Сумма заказа</h3>
+          <div class="field">
+            <label>Промокод</label>
+            <input type="text" name="promo_code" placeholder="Например, WELCOME10">
+          </div>
+          <div class="summary-row"><span>Товары</span><span class="val">{{ '%.2f'|format(subtotal/100) }} ₴</span></div>
+          <div class="summary-row"><span>Доставка</span><span class="val">Бесплатно</span></div>
+          <div class="summary-row total"><span>К оплате</span><span class="val">{{ '%.2f'|format(subtotal/100) }} ₴</span></div>
+          <button type="submit" class="btn btn-accent btn-block" style="margin-top:16px;" {{ 'disabled' if not addresses }}>Подтвердить заказ</button>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">Оплата картой на этом демо не выполняется — заказ сразу переходит в статус «Создан».</p>
+        </aside>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

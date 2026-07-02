@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-shell">
+  <nav class="admin-sidebar">
+    <div class="admin-sidebar__logo">TEMA <span style="color:#7d8bff; font-size:12px; font-family:var(--font-mono);">/admin</span></div>
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">Обзор</a>
+    <a href="{{ url_for('admin.products') }}" class="{{ 'active' if request.endpoint.startswith('admin.product') }}">Товары</a>
+    <a href="{{ url_for('admin.categories') }}" class="{{ 'active' if request.endpoint == 'admin.categories' }}">Категории</a>
+    <a href="{{ url_for('admin.orders') }}" class="{{ 'active' if request.endpoint.startswith('admin.order') }}">Заказы</a>
+    <a href="{{ url_for('admin.promo') }}" class="{{ 'active' if request.endpoint.startswith('admin.promo') }}">Промокоды</a>
+    <a href="{{ url_for('main.index') }}">← Вернуться в магазин</a>
+  </nav>
+  <div class="admin-main">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

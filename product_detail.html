@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "partials/product_card.html" import product_card with context %}
+
+{% block title %}{{ product.name }} — TEMA{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="product-detail">
+
+    <div class="pd-gallery">
+      <div class="pd-gallery__main">
+        {% if product.images %}
+          <img data-gallery-main src="{{ product.images[0].url }}" alt="{{ product.name }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+        {% else %}
+          <span class="product-card__placeholder">{{ product.name }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="pd-info">
+      <span class="eyebrow">{{ product.brand or product.seller_name }}{{ ' · ' ~ product.category.name if product.category }}</span>
+      <h1>{{ product.name }}</h1>
+
+      <div class="pd-rating">
+        <span class="stars">{{ '★' * (product.average_rating|round|int) }}{{ '☆' * (5 - (product.average_rating|round|int)) }}</span>
+        <span>{{ product.average_rating }} · {{ product.reviews|length }} отзыв{{ 'ов' if product.reviews|length != 1 else '' }}</span>
+      </div>
+
+      <div class="pd-price">{{ product.price_display }} ₴</div>
+
+      <form action="{{ url_for('cart.add_to_cart') }}" method="post" id="add-to-cart-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="variant_id" value="">
+
+        {% if colors %}
+        <div class="option-group">
+          <div class="option-group__label"><span>Цвет</span></div>
+          <div class="swatches">
+            {% for color in colors %}
+              <label class="swatch">
+                <input type="radio" name="opt_color" value="{{ color }}">{{ color }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if sizes %}
+        <div class="option-group">
+          <div class="option-group__label"><span>Размер</span></div>
+          <div class="swatches">
+            {% for size in sizes %}
+              <label class="swatch">
+                <input type="radio" name="opt_size" value="{{ size }}">{{ size }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="option-group">
+          <div class="option-group__label"><span data-stock-label>Выберите параметры товара</span></div>
+        </div>
+
+        <div class="pd-actions">
+          <div class="qty-stepper">
+            <button type="button" data-step="-1">−</button>
+            <input type="number" name="quantity" value="1" min="1" max="20">
+            <button type="button" data-step="1">+</button>
+          </div>
+          {% if current_user.is_authenticated %}
+            <button type="submit" class="btn btn-accent" data-add-to-cart-btn disabled>Добавить в корзину</button>
+            <button type="submit" form="wishlist-form" class="btn btn-outline">В избранное</button>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-accent">Войти, чтобы купить</a>
+          {% endif %}
+        </div>
+      </form>
+
+      {% if current_user.is_authenticated %}
+      <form id="wishlist-form" action="{{ url_for('cart.toggle_wishlist', product_id=product.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      </form>
+      {% endif %}
+
+      <div class="pd-meta">
+        {% if product.country %}<span>Страна производства: {{ product.country }}</span>{% endif %}
+        <span>Продавец: {{ product.seller_name }}</span>
+        <span>Доставка 2–5 дней · Возврат в течение 14 дней</span>
+      </div>
+
+      <div class="pd-tabs">
+        <h4 style="font-family: var(--font-body); font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:10px;">Описание</h4>
+        <p>{{ product.description or 'Описание уточняется у продавца.' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" style="border-top:1px solid var(--line)">
+    <div class="section-head"><h2>Отзывы</h2></div>
+
+    {% if current_user.is_authenticated %}
+    <form action="{{ url_for('catalog.add_review', slug=product.slug) }}" method="post" class="form-card" style="margin-bottom:28px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label>Ваша оценка</label>
+        <div class="star-input" data-star-input style="display:flex; gap:4px; font-size:22px; color:var(--line);">
+          <input type="hidden" name="rating" value="0">
+          {% for i in range(1,6) %}<span data-star="{{ i }}" style="cursor:pointer;">★</span>{% endfor %}
+        </div>
+      </div>
+      <div class="field">
+        <label>Комментарий</label>
+        <textarea name="text" placeholder="Расскажите о размере, качестве, посадке…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Оставить отзыв</button>
+    </form>
+    {% endif %}
+
+    <div class="reviews">
+      {% for review in reviews %}
+        <div class="review-card">
+          <div class="review-card__head">
+            <span>{{ review.user.username }} · {{ '★' * review.rating }}{{ '☆' * (5-review.rating) }}</span>
+            <span>{{ review.created_at.strftime('%d.%m.%Y') }}</span>
+          </div>
+          {% if review.text %}<p style="margin:0;">{{ review.text }}</p>{% endif %}
+        </div>
+      {% else %}
+        <p style="color:var(--muted)">Пока нет отзывов — станьте первым!</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if related %}
+  <section class="related">
+    <div class="section-head"><h2>Похожие товары</h2></div>
+    <div class="product-grid">
+      {% for p in related %}{{ product_card(p) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<script>
+  const VARIANT_MAP = {
+    {% for v in product.variants %}
+      "{{ v.color or '' }}|{{ v.size or '' }}": { id: {{ v.id }}, stock: {{ v.stock_qty }} },
+    {% endfor %}
+  };
+  document.addEventListener('DOMContentLoaded', () => selectVariant(VARIANT_MAP));
+</script>
+{% endblock %}

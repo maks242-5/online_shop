@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id }} — TEMA{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="section-head">
+      <h2>Заказ №{{ order.id }}</h2>
+      <span class="status-pill {{ 'done' if order.status == 'Завершён' else ('warn' if order.status == 'Возврат' else '') }}">{{ order.status }}</span>
+    </div>
+
+    <div class="checkout-layout">
+      <div class="form-card" style="max-width:none;">
+        <h3 style="margin-bottom:16px;">Состав заказа</h3>
+        {% for item in order.items %}
+          <div class="cart-item" style="grid-template-columns: 1fr auto auto;">
+            <div>
+              <div class="cart-item__name">{{ item.product_name }}</div>
+              {% if item.variant_label %}<div class="cart-item__variant">{{ item.variant_label }}</div>{% endif %}
+            </div>
+            <div class="cart-item__variant">× {{ item.quantity }}</div>
+            <div class="cart-item__price">{{ '%.2f'|format(item.line_total/100) }} ₴</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="summary-card">
+        <h3>Доставка</h3>
+        <p style="font-size:13.5px; color:var(--ink-soft); margin-bottom:18px;">
+          {{ order.full_name }}<br>{{ order.phone }}<br>{{ order.city }}, {{ order.street }}
+        </p>
+        <div class="summary-row"><span>Товары</span><span class="val">{{ '%.2f'|format(order.subtotal/100) }} ₴</span></div>
+        {% if order.discount_percent %}
+          <div class="summary-row"><span>Скидка ({{ order.promo_code }})</span><span class="val">−{{ order.discount_percent }}%</span></div>
+        {% endif %}
+        <div class="summary-row total"><span>Итого</span><span class="val">{{ order.total_display }} ₴</span></div>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

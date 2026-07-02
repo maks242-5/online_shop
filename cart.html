@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Корзина — TEMA{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="section-head"><h2>Корзина</h2></div>
+
+    {% if items %}
+    <div class="cart-layout">
+      <div>
+        {% for item in items %}
+        <div class="cart-item">
+          <div class="cart-item__media">
+            {% if item.variant.product.images %}
+              <img src="{{ item.variant.product.images[0].url }}" alt="{{ item.variant.product.name }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+            {% endif %}
+          </div>
+          <div>
+            <a href="{{ url_for('catalog.product_detail', slug=item.variant.product.slug) }}" class="cart-item__name">{{ item.variant.product.name }}</a>
+            <div class="cart-item__variant">
+              {{ [item.variant.color, item.variant.size]|select|join(' / ') }}
+            </div>
+            <form action="{{ url_for('cart.update_cart_item', item_id=item.id) }}" method="post" style="margin-top:8px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="qty-stepper">
+                <button type="button" data-step="-1">−</button>
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.variant.stock_qty }}" onchange="this.form.submit()">
+                <button type="button" data-step="1">+</button>
+              </div>
+            </form>
+          </div>
+          <div class="cart-item__price">{{ '%.2f'|format(item.line_total/100) }} ₴</div>
+          <form action="{{ url_for('cart.remove_cart_item', item_id=item.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+
+      <aside class="summary-card">
+        <h3>Сумма заказа</h3>
+        <div class="summary-row"><span>Товары ({{ items|length }})</span><span class="val">{{ '%.2f'|format(subtotal/100) }} ₴</span></div>
+        <div class="summary-row"><span>Доставка</span><span class="val">Рассчитывается на след. шаге</span></div>
+        <div class="summary-row total"><span>Итого</span><span class="val">{{ '%.2f'|format(subtotal/100) }} ₴</span></div>
+        <a href="{{ url_for('orders.checkout') }}" class="btn btn-accent btn-block" style="margin-top:16px;">Оформить заказ</a>
+      </aside>
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Корзина пуста</h3>
+        <p>Загляните в каталог — там точно найдётся что-то по вкусу.</p>
+        <a href="{{ url_for('catalog.product_list') }}" class="btn btn-primary">В каталог</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
